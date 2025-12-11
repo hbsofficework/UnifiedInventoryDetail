@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unified Inventory Report</title>
+  <!-- Bootstrap CSS for styling -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .container {
+      margin-top: 50px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    h2 {
+      color: #007bff;
+    }
+    .step-description {
+      margin-bottom: 30px;
+    }
+    .step-card {
+      margin-top: 20px;
+    }
+    .step-card-header {
+      background-color: #007bff;
+      color: white;
+      font-weight: bold;
+    }
+    table {
+      width: 100%;
+    }
+    .total-value {
+      font-size: 1.5em;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Unified Inventory Report</h1>
+
+    <!-- Step Descriptions -->
+    <div class="step-description">
+      <h2>Steps to Generate Report:</h2>
+      <p>Below is a step-by-step process that shows how we merged, cleaned, and calculated the inventory data.</p>
+    </div>
+
+    <!-- Step 1: Merge Arrays -->
+    <div class="card step-card">
+      <div class="card-header">
+        Step 1: Merging the Main and Acquired Store Inventories
+      </div>
+      <div class="card-body">
+        <p>We combined the main store's inventory with the acquired store's inventory using the <code>Spread Operator</code> (<code>...</code>) to create a unified list.</p>
+        <p><strong>Unified Inventory:</strong></p>
+        <pre><code>
+const unifiedInventory = [...mainStoreInventory, ...acquiredStoreInventory];
+        </code></pre>
+        <p>Console Output:</p>
+        <pre><code>
+Unified Inventory: [ { name: "Laptop", price: 1200, stock: 5 }, { name: "Mouse", price: 25, stock: 0 }, ... ]
+        </code></pre>
+      </div>
+    </div>
+
+    <!-- Step 2: Filter Out Items with 0 Stock -->
+    <div class="card step-card">
+      <div class="card-header">
+        Step 2: Filtering Out Items with 0 Stock
+      </div>
+      <div class="card-body">
+        <p>Next, we filtered out items that have zero stock using the <code>.filter()</code> method. Only items with stock greater than 0 remain.</p>
+        <p><strong>Filtered Inventory (In Stock):</strong></p>
+        <pre><code>
+const inStockItems = unifiedInventory.filter(item => item.stock > 0);
+        </code></pre>
+        <p>Console Output:</p>
+        <pre><code>
+In-Stock Items: [ { name: "Laptop", price: 1200, stock: 5 }, { name: "Keyboard", price: 100, stock: 12 }, ... ]
+        </code></pre>
+      </div>
+    </div>
+
+    <!-- Step 3: Apply 10% Discount -->
+    <div class="card step-card">
+      <div class="card-header">
+        Step 3: Applying 10% Discount to Prices
+      </div>
+      <div class="card-body">
+        <p>We applied a 10% discount to the price of each item using the <code>.map()</code> method to calculate the discounted price and item value (price × stock).</p>
+        <p><strong>Discounted Inventory:</strong></p>
+        <pre><code>
+const discountedInventory = inStockItems.map(item => ({
+  name: item.name,
+  price: (item.price * 0.9).toFixed(2),  // Apply 10% discount
+  stock: item.stock,
+  discountedValue: (item.price * 0.9 * item.stock).toFixed(2)
+}));
+        </code></pre>
+        <p>Console Output:</p>
+        <pre><code>
+Discounted Inventory: [ { name: "Laptop", price: "1080.00", stock: 5, discountedValue: "5400.00" }, ... ]
+        </code></pre>
+      </div>
+    </div>
+
+    <!-- Step 4: Calculate Total Inventory Value -->
+    <div class="card step-card">
+      <div class="card-header">
+        Step 4: Calculating Total Inventory Value
+      </div>
+      <div class="card-body">
+        <p>Finally, we calculated the total inventory value by multiplying the discounted price by the stock for each item. The total value is the sum of all individual item values.</p>
+        <p><strong>Total Inventory Value:</strong></p>
+        <pre><code>
+const totalValue = discountedInventory.reduce((total, item) => total + parseFloat(item.discountedValue), 0).toFixed(2);
+        </code></pre>
+        <p>Console Output:</p>
+        <pre><code>
+Total Inventory Value: 9990.00
+        </code></pre>
+      </div>
+    </div>
+
+    <!-- Inventory Table -->
+    <h2 class="mt-5 mb-4">Inventory Details</h2>
+    <table class="table table-striped table-bordered">
+      <thead>
+        <tr>
+          <th>Item Name</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Discounted Price</th>
+          <th>Item Value</th>
+        </tr>
+      </thead>
+      <tbody id="inventoryTableBody">
+        <!-- Data will be inserted here dynamically -->
+      </tbody>
+    </table>
+
+    <!-- Total Value -->
+    <div class="d-flex justify-content-between total-value">
+      <h4>Total Inventory Value:</h4>
+      <h4 id="totalValue">Loading...</h4>
+    </div>
+  </div>
+
+  <script>
+    // Starter Data
+    const mainStoreInventory = [
+      { name: "Laptop", price: 1200, stock: 5 },
+      { name: "Mouse", price: 25, stock: 0 },
+      { name: "Keyboard", price: 100, stock: 12 }
+    ];
+
+    const acquiredStoreInventory = [
+      { name: "Monitor", price: 300, stock: 8 },
+      { name: "Headphones", price: 50, stock: 0 },
+      { name: "Webcam", price: 75, stock: 20 }
+    ];
+
+    // Step 1: Merge the Arrays using the Spread Operator
+    const unifiedInventory = [...mainStoreInventory, ...acquiredStoreInventory];
+    console.log("Unified Inventory:", unifiedInventory);
+
+    // Step 2: Filter out items with stock of 0
+    const inStockItems = unifiedInventory.filter(item => item.stock > 0);
+    console.log("In-Stock Items:", inStockItems);
+
+    // Step 3: Apply 10% Discount to the Price
+    const discountedInventory = inStockItems.map(item => ({
+      name: item.name,
+      price: (item.price * 0.9).toFixed(2), // Apply 10% discount
+      stock: item.stock,
+      discountedValue: (item.price * 0.9 * item.stock).toFixed(2)
+    }));
+    console.log("Discounted Inventory:", discountedInventory);
+
+    // Step 4: Calculate Total Value using .reduce()
+    const totalValue = discountedInventory.reduce((total, item) => total + parseFloat(item.discountedValue), 0).toFixed(2);
+    console.log("Total Inventory Value:", totalValue);
+
+    // Insert Data into the Table
+    const tableBody = document.getElementById("inventoryTableBody");
+
+    discountedInventory.forEach(item => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${item.name}</td>
+        <td>$${item.price}</td>
+        <td>${item.stock}</td>
+        <td>$${item.price}</td>
+        <td>$${item.discountedValue}</td>
+      `;
+      tableBody.appendChild(row);
+    });
+
+    // Display the Total Value
+    document.getElementById("totalValue").textContent = `$${totalValue}`;
+  </script>
+
+  <!-- Bootstrap JS and dependencies (Popper.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.min.js"></script>
+</body>
+</html>
